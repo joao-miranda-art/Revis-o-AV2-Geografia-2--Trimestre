@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Revisão-AV2-Geografia-2º-Trimestre</title>
+<style>
+  body {
+    margin: 0;
+    background-color: #fff;
+    font-family: "Georgia", serif;
+    color: #222;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 10px 60px;
+    min-height: 100vh;
+  }
+  #app {
+    width: 700px;
+    max-width: 95vw;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 30px 40px 40px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    background-color: #fafafa;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2.4rem;
+    font-weight: normal;
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+  }
+  button {
+    display: block;
+    margin: 30px auto 0;
+    background-color: #222;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1.1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button:hover:not(:disabled) {
+    background-color: #555;
+  }
+  button:disabled {
+    background-color: #aaa;
+    cursor: not-allowed;
+  }
+
+  .question {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 25px;
+    line-height: 1.3;
+  }
+  .alternatives {
+    margin-bottom: 25px;
+    padding-left: 20px;
+  }
+  .alternatives label {
+    display: block;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+  }
+  #resposta {
+    font-size: 1.3rem;
+    font-weight: 700;
+    min-height: 2rem;
+    color: #222;
+    text-align: center;
+    margin-bottom: 20px;
+    height: 28px;
+  }
+  #pontuacao {
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 40px;
+  }
+  #resumo-final {
+    margin-top: 35px;
+    border-top: 1px solid #888;
+    padding-top: 30px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .resumo-pergunta {
+    margin-bottom: 30px;
+  }
+  .resumo-pergunta h3 {
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+  .alternativa-resumo {
+    margin-left: 20px;
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+  }
+  .correta {
+    font-weight: 700;
+    color: #0b610b;
+  }
+  .errada {
+    font-weight: 700;
+    color: #a80000;
+  }
+  .explicacao {
+    margin-left: 20px;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #444;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="start-screen">
+    <h1>Revisão-AV2-Geografia-2º-Trimestre</h1>
+    <button id="start-btn">Iniciar Revisão</button>
+  </div>
+
+  <div id="quiz-screen" style="display:none;">
+    <div class="question" id="question-text"></div>
+    <form id="alternatives-form" class="alternatives"></form>
+    <div id="resposta"></div>
+    <button id="submit-btn" disabled>Responder</button>
+  </div>
+
+  <div id="result-screen" style="display:none;">
+    <h1>Resultado da Revisão</h1>
+    <div id="pontuacao"></div>
+    <div id="resumo-final"></div>
+    <button id="restart-btn">Refazer Revisão</button>
+  </div>
+</div>
+
+<script>
+  const perguntasOriginais = [
+    {
+      pergunta: "O que é população absoluta?",
+      alternativas: [
+        "Total de habitantes de uma região.",
+        "Número de habitantes por km².",
+        "População economicamente ativa.",
+        "Número total de nascimentos."
+      ],
+      correta: 0,
+      explicacao: "População absoluta é o total de habitantes, independentemente de sua distribuição ou densidade."
+    },
+    {
+      pergunta: "O que é densidade demográfica?",
+      alternativas: [
+        "Média de habitantes por km²; onde é alta, é considerada povoada.",
+        "Total de habitantes de uma região.",
+        "Número de nascimentos por ano.",
+        "Número de habitantes economicamente ativos."
+      ],
+      correta: 0,
+      explicacao: "Densidade demográfica é a média de habitantes por km², indicando se uma área é povoada."
+    },
+    {
+      pergunta: "O que é taxa de natalidade?",
+      alternativas: [
+        "Relação entre nascidos vivos anuais e a população total.",
+        "Relação entre óbitos anuais e população.",
+        "Diferença entre nascimentos e mortes.",
+        "Média de filhos por mulher."
+      ],
+      correta: 0,
+      explicacao: "Taxa de natalidade relaciona o número de nascidos vivos por ano com a população total."
+    },
+    {
+      pergunta: "O que é taxa de mortalidade?",
+      alternativas: [
+        "Relação entre óbitos ao longo do ano e a população.",
+        "Número de nascimentos ao ano.",
+        "Número de crianças que morrem antes de 1 ano.",
+        "Diferença entre nascimentos e mortes."
+      ],
+      correta: 0,
+      explicacao: "Taxa de mortalidade relaciona o número de óbitos por ano com a população total."
+    },
+    {
+      pergunta: "O que é crescimento vegetativo?",
+      alternativas: [
+        "Diferença entre as taxas de natalidade e mortalidade.",
+        "Crescimento econômico da região.",
+        "Número de pessoas economicamente ativas.",
+        "Aumento da população pela imigração."
+      ],
+      correta: 0,
+      explicacao: "Crescimento vegetativo é a diferença entre nascimentos e mortes."
+    },
+    {
+      pergunta: "O que é superpopulamento?",
+      alternativas: [
+        "Quando há descompasso entre condições socioeconômicas e a área ocupada.",
+        "Quando a população cresce lentamente.",
+        "Baixa densidade demográfica.",
+        "Alta taxa de natalidade."
+      ],
+      correta: 0,
+      explicacao: "Superpopulamento ocorre quando a área não suporta as condições socioeconômicas da população."
+    },
+    {
+      pergunta: "O que é mortalidade infantil?",
+      alternativas: [
+        "Número de crianças de 0 a 1 ano que morrem a cada 1000 nascidos vivos.",
+        "Número total de mortes na população.",
+        "Número de nascimentos ao ano.",
+        "Número de crianças que frequentam escola."
+      ],
+      correta: 0,
+      explicacao: "Mortalidade infantil indica quantas crianças morrem antes de completar um ano de vida."
+    },
+    {
+      pergunta: "O que é expectativa de vida?",
+      alternativas: [
+        "Média de anos que uma população vive.",
+        "Número de nascimentos anuais.",
+        "Número de idosos na população.",
+        "Média de filhos por mulher."
+      ],
+      correta: 0,
+      explicacao: "Expectativa de vida é a média de tempo que uma pessoa vive em determinada população."
+    },
+    {
+      pergunta: "O que é taxa de fecundidade?",
+      alternativas: [
+        "Número médio de filhos por mulher ao longo da vida reprodutiva.",
+        "Número de nascimentos por km².",
+        "Taxa de mortalidade infantil.",
+        "Número de filhos por família."
+      ],
+      correta: 0,
+      explicacao: "Taxa de fecundidade indica quantos filhos uma mulher tem em média ao longo da vida."
+    },
+    {
+      pergunta: "O que é o índice de Gini?",
+      alternativas: [
+        "Mede a desigualdade na distribuição de renda ou riqueza.",
+        "Mede o crescimento populacional.",
+        "Mede a densidade demográfica.",
+        "Mede o número de nascimentos."
+      ],
+      correta: 0,
+      explicacao: "Índice de Gini mede a desigualdade econômica numa população."
+    },
+    {
+      pergunta: "O que é o IDH?",
+      alternativas: [
+        "Índice que mede o desenvolvimento com base em renda, educação e saúde.",
+        "Índice de natalidade.",
+        "Índice de mortalidade.",
+        "Índice populacional absoluto."
+      ],
+      correta: 0,
+      explicacao: "IDH avalia qualidade de vida considerando educação, renda e saúde."
+    },
+    {
+      pergunta: "A população brasileira é igualmente distribuída?",
+      alternativas: [
+        "Não, é desigual.",
+        "Sim, é igual em todas as regiões.",
+        "É mais densa nas áreas rurais.",
+        "É concentrada só nas capitais."
+      ],
+      correta: 0,
+      explicacao: "A população no Brasil está distribuída de forma desigual pelo território."
+    },
+    {
+      pergunta: "O que causa a desigualdade populacional?",
+      alternativas: [
+        "Colonização, ciclos econômicos, migração e fatores socioeconômicos.",
+        "Somente o clima das regiões.",
+        "A distribuição de rios e lagos.",
+        "Políticas públicas atuais."
+      ],
+      correta: 0,
+      explicacao: "Fatores históricos e socioeconômicos causam desigualdade populacional."
+    },
+    {
+      pergunta: "O que ocorreu após o fim da escravidão?",
+      alternativas: [
+        "População formada por ex-escravizados e minoria branca, com desigualdade.",
+        "Imediato equilíbrio social e econômico.",
+        "Migração em massa para o exterior.",
+        "Fim da desigualdade no país."
+      ],
+      correta: 0,
+      explicacao: "Após a escravidão, a população ficou desigual entre ex-escravizados e outros grupos."
+    },
+    {
+      pergunta: "O que aumentou a desigualdade no Brasil?",
+      alternativas: [
+        "Imigração + migração interna + crescimento populacional (Baby Boom).",
+        "Apenas crescimento populacional.",
+        "Apenas imigração externa.",
+        "Políticas de igualdade social."
+      ],
+      correta: 0,
+      explicacao: "Conjunto de fatores migratórios e demográficos aumentaram a desigualdade."
+    },
+    {
+      pergunta: "O que é transição demográfica?",
+      alternativas: [
+        "Teoria que analisa a evolução populacional com base no tempo e território.",
+        "Mudança de cidades para o campo.",
+        "Mudança do clima da região.",
+        "Crescimento da população sem mudanças."
+      ],
+      correta: 0,
+      explicacao: "Transição demográfica é o processo de mudança das taxas de natalidade e mortalidade ao longo do tempo."
+    },
+    {
+      pergunta: "O que marca a Fase 1 (pré-transição)?",
+      alternativas: [
+        "Alta natalidade e mortalidade; crescimento lento.",
+        "Baixa natalidade e alta mortalidade.",
+        "Alta imigração e crescimento rápido.",
+        "Estabilização da população."
+      ],
+      correta: 0,
+      explicacao: "Na fase 1, as taxas de nascimento e morte são altas, com crescimento populacional lento."
+    },
+    {
+      pergunta: "O que caracteriza a Fase 2 (explosão demográfica)?",
+      alternativas: [
+        "Queda da mortalidade e alta natalidade; crescimento acelerado.",
+        "Queda da natalidade e mortalidade.",
+        "Estabilização populacional.",
+        "Aumento da mortalidade."
+      ],
+      correta: 0,
+      explicacao: "Nesta fase a mortalidade cai rapidamente, mas a natalidade permanece alta, acelerando o crescimento."
+    },
+    {
+      pergunta: "O que ocorre na Fase 3 (desaceleração)?",
+      alternativas: [
+        "Queda nas taxas de natalidade e mortalidade; fecundidade baixa.",
+        "Alta natalidade e mortalidade.",
+        "Crescimento populacional acelerado.",
+        "População diminui rapidamente."
+      ],
+      correta: 0,
+      explicacao: "Nesta fase, a natalidade começa a cair, desacelerando o crescimento."
+    },
+    {
+      pergunta: "Como é a Fase 4 (estabilização)?",
+      alternativas: [
+        "Baixas taxas de natalidade e mortalidade; crescimento estabilizado.",
+        "Alta natalidade e baixa mortalidade.",
+        "Crescimento rápido.",
+        "População em queda."
+      ],
+      correta: 0,
+      explicacao: "Na fase 4, as taxas se equilibram e a população cresce pouco ou fica estável."
+    },
+    {
+      pergunta: "Qual consequência da Fase 4?",
+      alternativas: [
+        "Envelhecimento populacional.",
+        "Aumento da natalidade.",
+        "Crescimento acelerado da população jovem.",
+        "Imigração em massa."
+      ],
+      correta: 0,
+      explicacao: "Com poucas nascimentos e mortes, a população envelhece."
+    },
+    {
+      pergunta: "O que é uma pirâmide etária?",
+      alternativas: [
+        "Gráfico que representa a população por idade e sexo.",
+        "Gráfico de crescimento econômico.",
+        "Gráfico de distribuição de renda.",
+        "Mapa de densidade demográfica."
+      ],
+      correta: 0,
+      explicacao: "Pirâmide etária mostra a distribuição da população por faixa etária e sexo."
+    },
+    {
+      pergunta: "Como é uma pirâmide jovem?",
+      alternativas: [
+        "Base larga e topo estreito.",
+        "Base estreita e topo largo.",
+        "Base e topo iguais.",
+        "Base larga e topo largo."
+      ],
+      correta: 0,
+      explicacao: "Pirâmide jovem tem muitos jovens (base larga) e poucos idosos (topo estreito)."
+    },
+    {
+      pergunta: "Como é uma pirâmide envelhecida?",
+      alternativas: [
+        "Base estreita e topo largo; típica de países desenvolvidos.",
+        "Base larga e topo estreito.",
+        "Base e topo estreitos.",
+        "Base larga e topo largo."
+      ],
+      correta: 0,
+      explicacao: "Pirâmide envelhecida tem menos jovens e mais idosos (topo largo)."
+    },
+    {
+      pergunta: "O que é uma pirâmide adulta?",
+      alternativas: [
+        "Base larga, mas natalidade em queda.",
+        "Base estreita e topo largo.",
+        "Base e topo estreitos.",
+        "Base larga e topo largo."
+      ],
+      correta: 0,
+      explicacao: "Pirâmide adulta tem uma base ainda larga, mas já com natalidade diminuindo."
+    },
+    {
+      pergunta: "Como analisar uma pirâmide etária?",
+      alternativas: [
+        "Pela base (natalidade), topo (longevidade) e estrutura por idade.",
+        "Pela cor do gráfico.",
+        "Pelo tamanho total da população.",
+        "Pela densidade demográfica."
+      ],
+      correta: 0,
+      explicacao: "Análise da pirâmide considera os jovens, idosos e distribuição etária."
+    },
+    {
+      pergunta: "O que é PEA?",
+      alternativas: [
+        "População que exerce funções remuneradas.",
+        "Pessoas que não trabalham nem procuram emprego.",
+        "Número total de crianças na população.",
+        "Idosos aposentados."
+      ],
+      correta: 0,
+      explicacao: "PEA é a população que trabalha ou busca trabalho remunerado."
+    },
+    {
+      pergunta: "Quem é economicamente inativo?",
+      alternativas: [
+        "Pessoas que não trabalham ou desistiram de buscar emprego.",
+        "Trabalhadores informais.",
+        "População desempregada em busca de trabalho.",
+        "Pessoas em empregos formais."
+      ],
+      correta: 0,
+      explicacao: "Inativos são aqueles que não trabalham nem procuram emprego."
+    },
+    {
+      pergunta: "Diferença entre trabalho formal e informal?",
+      alternativas: [
+        "Formal: com carteira e direitos; Informal: sem registro, fora da lei trabalhista.",
+        "Formal: trabalho rural; Informal: trabalho urbano.",
+        "Formal: emprego temporário; Informal: emprego fixo.",
+        "Formal: sem direitos; Informal: com direitos garantidos."
+      ],
+      correta: 0,
+      explicacao: "Trabalho formal tem registro e direitos; informal não tem registro legal."
+    },
+    {
+      pergunta: "Onde a maioria da população brasileira trabalha?",
+      alternativas: [
+        "No setor terciário (comércio e serviços).",
+        "No setor agrícola (primário).",
+        "No setor industrial (secundário).",
+        "Na economia informal."
+      ],
+      correta: 0,
+      explicacao: "A maior parte da população trabalha no setor terciário, que engloba comércio e serviços."
+    }
+  ];
+
+  function shuffleArray(array) {
+    for (let i = array.length -1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i+1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  let perguntasEmbaralhadas = [];
+  let atual = 0;
+  let pontos = 0;
+  const respostasDadas = [];
+
+  function prepararQuiz() {
+    perguntasEmbaralhadas = shuffleArray(perguntasOriginais.map(p => {
+      let alternativasComIndice = p.alternativas.map((alt, i) => ({texto: alt, indice: i}));
+      // Para dificultar, embaralha alternativas para essa pergunta e identifica a correta na nova posição
+      alternativasComIndice = shuffleArray(alternativasComIndice);
+      const novaCorreta = alternativasComIndice.findIndex(a => a.indice === p.correta);
+      return {
+        pergunta: p.pergunta,
+        alternativas: alternativasComIndice.map(a => a.texto),
+        correta: novaCorreta,
+        explicacao: p.explicacao
+      };
+    }));
+    atual = 0;
+    pontos = 0;
+    respostasDadas.length = 0;
+  }
+
+  const startScreen = document.getElementById("start-screen");
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultScreen = document.getElementById("result-screen");
+  const questionText = document.getElementById("question-text");
+  const alternativesForm = document.getElementById("alternatives-form");
+  const respostaDiv = document.getElementById("resposta");
+  const submitBtn = document.getElementById("submit-btn");
+  const pontuacaoDiv = document.getElementById("pontuacao");
+  const resumoFinalDiv = document.getElementById("resumo-final");
+  const startBtn = document.getElementById("start-btn");
+  const restartBtn = document.getElementById("restart-btn");
+
+  startBtn.onclick = () => {
+    prepararQuiz();
+    startScreen.style.display = "none";
+    resultScreen.style.display = "none";
+    quizScreen.style.display = "block";
+    mostrarPergunta();
+  };
+
+  restartBtn.onclick = () => {
+    prepararQuiz();
+    resultScreen.style.display = "none";
+    quizScreen.style.display = "block";
+    mostrarPergunta();
+  };
+
+  function mostrarPergunta() {
+    respostaDiv.textContent = "";
+    submitBtn.disabled = true;
+    const p = perguntasEmbaralhadas[atual];
+    questionText.textContent = `(${atual + 1}/${perguntasEmbaralhadas.length}) ${p.pergunta}`;
+    alternativesForm.innerHTML = "";
+
+    p.alternativas.forEach((alt, i) => {
+      const id = `alt${i}`;
+      const label = document.createElement("label");
+      label.setAttribute("for", id);
+      label.className = "alternativa";
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "alternativa";
+      input.id = id;
+      input.value = i;
+
+      input.onclick = () => {
+        submitBtn.disabled = false;
+        respostaDiv.textContent = "";
+      };
+
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(alt));
+      alternativesForm.appendChild(label);
+    });
+  }
+
+  submitBtn.onclick = () => {
+    const p = perguntasEmbaralhadas[atual];
+    const selecionado = alternativesForm.alternativa.value;
+    if (selecionado === undefined) return;
+    const selecionadoNum = parseInt(selecionado, 10);
+    const acertou = selecionadoNum === p.correta;
+    if (acertou) pontos++;
+    respostasDadas[atual] = selecionadoNum;
+
+    atual++;
+    if (atual >= perguntasEmbaralhadas.length) {
+      mostrarResultado();
+    } else {
+      mostrarPergunta();
+    }
+  };
+
+  function mostrarResultado() {
+    quizScreen.style.display = "none";
+    resultScreen.style.display = "block";
+
+    // Nota de 0 a 10 com duas casas decimais
+    const nota = ((pontos / perguntasEmbaralhadas.length) * 10).toFixed(2);
+    pontuacaoDiv.textContent = `Sua nota: ${nota} / 10`;
+
+    // Mostrar explicações detalhadas com respostas
+    resumoFinalDiv.innerHTML = "";
+    perguntasEmbaralhadas.forEach((p, i) => {
+      const div = document.createElement("div");
+      div.className = "resumo-pergunta";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = `Q${i + 1}: ${p.pergunta}`;
+      div.appendChild(h3);
+
+      p.alternativas.forEach((alt, idx) => {
+        const span = document.createElement("div");
+        span.className = "alternativa-resumo";
+        if (idx === p.correta) {
+          span.classList.add("correta");
+          span.textContent = `✔ ${alt}`;
+        } else if (idx === respostasDadas[i]) {
+          span.classList.add("errada");
+          span.textContent = `✖ ${alt}`;
+        } else {
+          span.textContent = alt;
+        }
+        div.appendChild(span);
+      });
+
+      const exp = document.createElement("div");
+      exp.className = "explicacao";
+      exp.textContent = `Explicação: ${p.explicacao}`;
+      div.appendChild(exp);
+
+      resumoFinalDiv.appendChild(div);
+    });
+  }
+</script>
+</body>
+</html>
